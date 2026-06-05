@@ -1,0 +1,241 @@
+EXPLICACION DEL CODIGO - UNIVERSIDAD DE ORIENTE
+
+1. ARQUITECTURA DEL PROYECTO
+
+El proyecto esta construido como una aplicacion Spring Boot de consola. No utiliza HTML,
+CSS, JavaScript, Thymeleaf, Bootstrap, controladores REST ni vistas web.
+
+La interaccion con el usuario se realiza desde la terminal usando Scanner, menus de consola
+y CommandLineRunner. La arquitectura conserva el estilo por capas del proyecto de referencia:
+
+- controller
+- service
+- repository
+- repository.impl
+- model
+- util
+- Exception
+
+2. ARBOL DE CARPETAS
+
+universidad_oriente
+|-- pom.xml
+|-- EXPLICACION_DEL_CODIGO.txt
+|-- src
+    |-- main
+        |-- java
+        |   |-- grupo
+        |       |-- sabado
+        |           |-- universidad_oriente
+        |               |-- UniversidadOrienteApplication.java
+        |               |-- controller
+        |               |   |-- UniversidadController.java
+        |               |   |-- EstudianteController.java
+        |               |   |-- ProfesorController.java
+        |               |-- service
+        |               |   |-- AutenticacionService.java
+        |               |   |-- EstudianteService.java
+        |               |   |-- ProfesorService.java
+        |               |   |-- MateriaService.java
+        |               |   |-- NotaService.java
+        |               |-- repository
+        |               |   |-- EstudianteRepository.java
+        |               |   |-- ProfesorRepository.java
+        |               |   |-- MateriaRepository.java
+        |               |   |-- CursoRepository.java
+        |               |   |-- NotaRepository.java
+        |               |   |-- impl
+        |               |       |-- EstudianteRepositoryImpl.java
+        |               |       |-- ProfesorRepositoryImpl.java
+        |               |       |-- MateriaRepositoryImpl.java
+        |               |       |-- CursoRepositoryImpl.java
+        |               |       |-- NotaRepositoryImpl.java
+        |               |-- model
+        |               |   |-- Estudiante.java
+        |               |   |-- Profesor.java
+        |               |   |-- Materia.java
+        |               |   |-- Curso.java
+        |               |   |-- Nota.java
+        |               |-- util
+        |               |   |-- DatosInicialesUtil.java
+        |               |-- Exception
+        |                   |-- UsuarioNoEncontradoException.java
+        |                   |-- CredencialesInvalidasException.java
+        |                   |-- EstudianteNoEncontradoException.java
+        |                   |-- ProfesorNoEncontradoException.java
+        |                   |-- NotaNoEncontradaException.java
+        |-- resources
+            |-- application.properties
+
+3. CLASE PRINCIPAL
+
+UniversidadOrienteApplication.java
+
+Es la clase principal de Spring Boot. Implementa CommandLineRunner para ejecutar el
+sistema desde consola apenas inicia la aplicacion. Inyecta UniversidadController y llama
+al metodo iniciarSistema().
+
+4. MODELOS
+
+Estudiante.java
+Representa un estudiante de la universidad. Contiene id, nombre, password, programa y
+una lista de ids de materias inscritas.
+
+Profesor.java
+Representa un profesor. Contiene id, nombre, password y una lista de ids de materias
+asignadas.
+
+Materia.java
+Representa una materia academica. Contiene id, nombre y creditos.
+
+Curso.java
+Relaciona una materia con un profesor y un grupo academico.
+
+Nota.java
+Representa una calificacion. Contiene id, estudianteId, profesorId, materiaId, valor y
+observacion.
+
+5. REPOSITORIOS
+
+Los repositorios son interfaces que definen las operaciones de acceso a datos. Las
+implementaciones guardan la informacion en memoria usando ArrayList.
+
+EstudianteRepository / EstudianteRepositoryImpl
+Permite listar estudiantes y buscar por id o nombre.
+
+ProfesorRepository / ProfesorRepositoryImpl
+Permite listar profesores y buscar por id o nombre.
+
+MateriaRepository / MateriaRepositoryImpl
+Permite listar materias, buscar una materia por id y buscar varias materias por ids.
+
+CursoRepository / CursoRepositoryImpl
+Permite listar cursos y buscar cursos por id o por materia.
+
+NotaRepository / NotaRepositoryImpl
+Permite listar notas, buscar notas de un estudiante, buscar una nota por id, registrar
+una nueva nota y modificar una nota existente.
+
+6. SERVICIOS
+
+Los servicios contienen la logica de negocio.
+
+AutenticacionService
+Valida el inicio de sesion de estudiantes y profesores. Si el usuario no existe lanza
+UsuarioNoEncontradoException. Si la clave es incorrecta lanza CredencialesInvalidasException.
+
+EstudianteService
+Consulta y lista estudiantes. Si un estudiante no existe lanza EstudianteNoEncontradoException.
+
+ProfesorService
+Consulta profesores. Si un profesor no existe lanza ProfesorNoEncontradoException.
+
+MateriaService
+Lista materias, consulta materias por id y permite obtener las materias asignadas a
+estudiantes o profesores.
+
+NotaService
+Lista notas por estudiante, consulta notas, registra notas y modifica notas. Valida que
+la calificacion este entre 0.0 y 5.0. Si la nota no existe lanza NotaNoEncontradaException.
+
+7. CONTROLADORES
+
+Los controladores manejan la navegacion de menus por consola.
+
+UniversidadController
+Muestra el menu principal:
+
+===== UNIVERSIDAD DE ORIENTE =====
+1. Iniciar sesion estudiante
+2. Iniciar sesion profesor
+3. Salir
+
+Pide usuario y password, llama a AutenticacionService y redirige al panel correspondiente.
+
+EstudianteController
+Muestra el panel del estudiante:
+
+===== PANEL ESTUDIANTE =====
+1. Ver perfil
+2. Ver materias
+3. Ver notas
+4. Cerrar sesion
+
+ProfesorController
+Muestra el panel del profesor:
+
+===== PANEL PROFESOR =====
+1. Ver estudiantes
+2. Registrar nota
+3. Modificar nota
+4. Ver materias
+5. Cerrar sesion
+
+8. UTILIDADES
+
+DatosInicialesUtil.java
+
+Es la clase encargada de cargar la informacion inicial del sistema. Genera listas con:
+
+Estudiantes:
+- Monroy
+- Santiago
+- Juliana
+- Jose
+
+Password de estudiantes:
+123456
+
+Profesores:
+- Diego
+- Luis
+- Andres
+
+Password de profesores:
+Cesde2026
+
+Tambien genera materias, cursos y notas iniciales. Todas las listas se crean con ArrayList
+y Collections.
+
+9. EXCEPCIONES
+
+UsuarioNoEncontradoException
+Se lanza cuando no existe el usuario digitado en el login.
+
+CredencialesInvalidasException
+Se lanza cuando el password no coincide.
+
+EstudianteNoEncontradoException
+Se lanza cuando se busca un estudiante que no existe.
+
+ProfesorNoEncontradoException
+Se lanza cuando se busca un profesor que no existe.
+
+NotaNoEncontradaException
+Se lanza cuando se intenta consultar o modificar una nota inexistente.
+
+10. FLUJO DE AUTENTICACION
+
+1. El sistema inicia con CommandLineRunner.
+2. UniversidadController muestra el menu principal.
+3. El usuario selecciona inicio de sesion de estudiante o profesor.
+4. El controlador pide nombre y password con Scanner.
+5. AutenticacionService consulta el repositorio correspondiente.
+6. Si el usuario existe y la clave es correcta, se abre el panel respectivo.
+7. Si hay error, se muestra el mensaje de la excepcion en consola.
+
+11. FLUJO DE DATOS
+
+1. DatosInicialesUtil crea las listas iniciales.
+2. Cada RepositoryImpl carga sus datos usando @PostConstruct.
+3. Los servicios llaman a los repositorios para consultar o modificar informacion.
+4. Los controladores llaman a los servicios segun la opcion seleccionada en consola.
+5. Los resultados se imprimen en la terminal.
+
+12. COMO EJECUTAR
+
+Desde la raiz del proyecto:
+
+mvn spring-boot:run
+
+El sistema se ejecuta completamente desde consola.
